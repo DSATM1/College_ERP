@@ -1,0 +1,47 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Fee Report{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Fee Collection Summary</h5>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="stat-card revenue">
+                    <h3>Rs. {{ total_amount|default:"0" }}</h3>
+                    <p class="mb-0">Total Amount</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card students">
+                    <h3>Rs. {{ total_paid|default:"0" }}</h3>
+                    <p class="mb-0">Total Collected</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card faculty">
+                    <h3>Rs. {{ total_pending|default:"0" }}</h3>
+                    <p class="mb-0">Total Pending</p>
+                </div>
+            </div>
+        </div>
+        
+        <form method="get" class="row g-3 mb-4">
+            <div class="col-md-4">
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

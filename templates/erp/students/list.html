@@ -1,0 +1,88 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Students{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">All Students</h5>
+        <div class="d-flex gap-2">
+            <a href="{% url 'export_students_csv' %}" class="btn btn-sm btn-success"><i class="bi bi-download me-1"></i> Export CSV</a>
+            <a href="{% url 'student_create' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Student</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search by name, roll no, email..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if request.GET.department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Course</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td><strong>{{ student.roll_number }}</strong></td>
+                        <td>{{ student.user.get_full_name }}</td>
+                        <td>{{ student.user.email }}</td>
+                        <td>{{ student.department.name }}</td>
+                        <td>{{ student.course.name }}</td>
+                        <td>{{ student.phone }}</td>
+                        <td>
+                            <span class="badge badge-status badge-{{ student.status }}">{{ student.get_status_display }}</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'student_detail' student.id %}" class="btn btn-sm btn-info"><i class="bi bi-eye"></i></a>
+                            <a href="{% url 'student_edit' student.id %}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'student_delete' student.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No students found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if students.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if students.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ students.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">Page {{ students.number }} of {{ students.paginator.num_pages }}</span></li>
+                {% if students.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ students.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

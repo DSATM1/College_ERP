@@ -1,0 +1,56 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Results{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between">
+        <h5 class="mb-0">All Results</h5>
+        <a href="{% url 'result_entry' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Enter Result</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Roll No</th>
+                        <th>Exam</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>{{ result.student.user.get_full_name }}</td>
+                        <td>{{ result.student.roll_number }}</td>
+                        <td>{{ result.examination.name }}</td>
+                        <td>{{ result.examination.subject.name }}</td>
+                        <td>{{ result.marks_obtained }}</td>
+                        <td><strong>{{ result.grade }}</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No results found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if results.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if results.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ results.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">Page {{ results.number }} of {{ results.paginator.num_pages }}</span></li>
+                {% if results.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ results.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

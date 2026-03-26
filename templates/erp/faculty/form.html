@@ -1,0 +1,94 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}{% if faculty %}Edit{% else %}Add{% endif %} Faculty{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">{% if faculty %}Edit{% else %}Add{% endif %} Faculty</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name *</label>
+                            <input type="text" name="first_name" class="form-control" value="{% if faculty %}{{ faculty.user.first_name|default_if_none:'' }}{% endif %}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name *</label>
+                            <input type="text" name="last_name" class="form-control" value="{% if faculty %}{{ faculty.user.last_name|default_if_none:'' }}{% endif %}" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email *</label>
+                            <input type="email" name="email" class="form-control" value="{% if faculty %}{{ faculty.user.email|default_if_none:'' }}{% endif %}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" name="phone" class="form-control" value="{{ faculty.phone|default_if_none:'' }}">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Employee ID *</label>
+                            <input type="text" name="employee_id" class="form-control" value="{{ faculty.employee_id|default_if_none:'' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Gender *</label>
+                            <select name="gender" class="form-select" required>
+                                <option value="">Select Gender</option>
+                                <option value="M" {% if faculty %}{% if faculty.gender == 'M' %}selected{% endif %}{% endif %}>Male</option>
+                                <option value="F" {% if faculty %}{% if faculty.gender == 'F' %}selected{% endif %}{% endif %}>Female</option>
+                                <option value="O" {% if faculty %}{% if faculty.gender == 'O' %}selected{% endif %}{% endif %}>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Department *</label>
+                            <select name="department" class="form-select" required>
+                                <option value="">Select Department</option>
+                                {% for dept in departments %}
+                                <option value="{{ dept.id }}" {% if faculty %}{% if faculty.department_id == dept.id %}selected{% endif %}{% endif %}>{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Designation *</label>
+                            <input type="text" name="designation" class="form-control" value="{{ faculty.designation|default_if_none:'' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Qualification</label>
+                            <input type="text" name="qualification" class="form-control" value="{{ faculty.qualification|default_if_none:'' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date of Joining</label>
+                            <input type="date" name="date_of_joining" class="form-control" value="{{ faculty.date_of_joining|default_if_none:'' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea name="address" class="form-control" rows="2">{{ faculty.address|default_if_none:'' }}</textarea>
+                    </div>
+                    {% if not faculty %}
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Leave blank for default password">
+                    </div>
+                    {% endif %}
+                    <div class="text-end">
+                        <a href="{% url 'faculty_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Faculty</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

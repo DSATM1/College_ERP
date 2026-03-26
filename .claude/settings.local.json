@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd /d E:GMScollege_erp)",
+      "Bash(dir)",
+      "Bash(python:*)"
+    ]
+  }
+}

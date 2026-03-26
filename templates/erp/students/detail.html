@@ -1,0 +1,168 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}{{ student|default:'Student' }} - Profile{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-person-circle" style="font-size: 6rem; color: #ccc;"></i>
+                </div>
+                <h4>{{ student.user.get_full_name }}</h4>
+                <p class="text-muted">Roll No: {{ student.roll_number }}</p>
+                <p class="text-muted">Admission No: {{ student.admission_number }}</p>
+                <span class="badge badge-status badge-{{ student.status }}">{{ student.get_status_display }}</span>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Contact Information</h5>
+            </div>
+            <div class="card-body">
+                <p><i class="bi bi-envelope me-2"></i> {{ student.user.email }}</p>
+                <p><i class="bi bi-telephone me-2"></i> {{ student.phone }}</p>
+                <p><i class="bi bi-geo-alt me-2"></i> {{ student.address }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Academic Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Department:</strong> {{ student.department.name }}</p>
+                        <p><strong>Course:</strong> {{ student.course.name }}</p>
+                        <p><strong>Date of Birth:</strong> {{ student.date_of_birth }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Gender:</strong> {{ student.get_gender_display }}</p>
+                        <p><strong>Blood Group:</strong> {{ student.blood_group }}</p>
+                        <p><strong>Date of Admission:</strong> {{ student.date_of_admission }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Guardian Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Name:</strong> {{ student.guardian_name }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Relation:</strong> {{ student.guardian_relation }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Phone:</strong> {{ student.guardian_phone }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between">
+                        <h5 class="mb-0">Recent Attendance</h5>
+                        <a href="{% url 'attendance_list' %}?student={{ student.id }}" class="btn btn-sm btn-primary">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attendance in attendances %}
+                                <tr>
+                                    <td>{{ attendance.date }}</td>
+                                    <td>{{ attendance.subject.name }}</td>
+                                    <td><span class="badge bg-{{ attendance.status }}">{{ attendance.get_status_display }}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="3" class="text-muted">No attendance records</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between">
+                        <h5 class="mb-0">Results</h5>
+                        <a href="{% url 'result_student_report' student.id %}" class="btn btn-sm btn-primary">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Exam</th>
+                                    <th>Marks</th>
+                                    <th>Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for result in results|slice:":5" %}
+                                <tr>
+                                    <td>{{ result.examination.subject.name }}</td>
+                                    <td>{{ result.marks_obtained }}</td>
+                                    <td><strong>{{ result.grade }}</strong></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="3" class="text-muted">No results</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Fee Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fee in fees %}
+                                <tr>
+                                    <td>{{ fee.fee_structure.category.name }}</td>
+                                    <td>Rs. {{ fee.amount }}</td>
+                                    <td><span class="badge bg-{{ fee.status }}">{{ fee.get_status_display }}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="3" class="text-muted">No fee records</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

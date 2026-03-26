@@ -1,0 +1,88 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Add Schedule{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Schedule Form</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Course *</label>
+                            <select name="course" class="form-select" required>
+                                <option value="">Select Course</option>
+                                {% for c in courses %}
+                                <option value="{{ c.id }}">{{ c.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Subject *</label>
+                            <select name="subject" class="form-select" required>
+                                <option value="">Select Subject</option>
+                                {% for s in subjects %}
+                                <option value="{{ s.id }}">{{ s.code }} - {{ s.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Faculty *</label>
+                            <select name="faculty" class="form-select" required>
+                                <option value="">Select Faculty</option>
+                                {% for f in faculty %}
+                                <option value="{{ f.id }}">{{ f.user.get_full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Semester *</label>
+                            <select name="semester" class="form-select" required>
+                                {% for i in "12345678" %}
+                                <option value="{{ i }}">Semester {{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Day *</label>
+                            <select name="day" class="form-select" required>
+                                <option value="1">Monday</option>
+                                <option value="2">Tuesday</option>
+                                <option value="3">Wednesday</option>
+                                <option value="4">Thursday</option>
+                                <option value="5">Friday</option>
+                                <option value="6">Saturday</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Start Time *</label>
+                            <input type="time" name="start_time" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">End Time *</label>
+                            <input type="time" name="end_time" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Room Number *</label>
+                            <input type="text" name="room_number" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <a href="{% url 'schedule_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

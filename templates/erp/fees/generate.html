@@ -1,0 +1,45 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Generate Fees{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Generate Fees for Students</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Course *</label>
+                        <select name="course" class="form-select" required>
+                            <option value="">Select Course</option>
+                            {% for c in courses %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Semester *</label>
+                        <select name="semester" class="form-select" required>
+                            {% for i in "12345678" %}
+                            <option value="{{ i }}">Semester {{ i }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        This will create fee records for all active students in the selected course and semester.
+                    </div>
+                    <div class="text-end">
+                        <a href="{% url 'fee_payment_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Generate Fees</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

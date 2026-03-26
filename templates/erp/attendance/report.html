@@ -1,0 +1,55 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Attendance Report{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Attendance Report</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-4">
+            <div class="col-md-4">
+                <select name="student" class="form-select" required>
+                    <option value="">Select Student</option>
+                    {% for s in students %}
+                    <option value="{{ s.id }}">{{ s.roll_number }} - {{ s.user.get_full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Generate</button>
+            </div>
+        </form>
+        
+        {% if student %}
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card students">
+                    <h3>{{ total }}</h3>
+                    <p class="mb-0">Total Classes</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card books">
+                    <h3>{{ present }}</h3>
+                    <p class="mb-0">Present</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card faculty">
+                    <h3>{{ absent }}</h3>
+                    <p class="mb-0">Absent</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card revenue">
+                    <h3>{{ percentage }}%</h3>
+                    <p class="mb-0">Attendance %</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

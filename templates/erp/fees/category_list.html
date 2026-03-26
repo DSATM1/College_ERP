@@ -1,0 +1,38 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Fee Categories{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between">
+        <h5 class="mb-0">Fee Categories</h5>
+        <a href="{% url 'fee_category_create' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Category</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Amount</th>
+                        <th>Type</th>
+                        <th>Due Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                    <tr>
+                        <td><strong>{{ category.name }}</strong></td>
+                        <td>Rs. {{ category.amount }}</td>
+                        <td>{{ category.is_recurring|yesno:"Recurring,One-time" }}</td>
+                        <td>{{ category.due_date|default:"N/A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No categories found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Book Issue/Return{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Issue Book</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Member</label>
+                        <select name="member" class="form-select" required>
+                            <option value="">Select Member</option>
+                            {% for member in members %}
+                            <option value="{{ member.id }}">{{ member.membership_number }} - {{ member.student.user.get_full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Book</label>
+                        <select name="book" class="form-select" required>
+                            <option value="">Select Book</option>
+                            {% for book in books %}
+                            <option value="{{ book.id }}">{{ book.isbn }} - {{ book.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Issue Date</label>
+                        <input type="date" name="issue_date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" name="due_date" class="form-control" value="{{ due_date }}" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100"><i class="bi bi-arrow-up-circle me-2"></i> Issue Book</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <h5 class="mb-0">Issued/Returned Books</h5>
+                <form method="get" class="d-flex gap-2">
+                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All</option>
+                        <option value="issued" {% if request.GET.status == 'issued' %}selected{% endif %}>Issued</option>
+                        <option value="returned" {% if request.GET.status == 'returned' %}selected{% endif %}>Returned</option>
+                        <option value="overdue" {% if request.GET.status == 'overdue' %}selected{% endif %}>Overdue</option>
+                    </select>
+                </form>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Return Date</th>
+                            <th>Fine</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for issue in issues %}
+                        <tr>
+                            <td>{{ issue.member.student.user.get_full_name }}</td>
+                            <td>{{ issue.book.title|truncatewords:2 }}</td>
+                            <td>{{ issue.issue_date }}</td>
+                            <td>{{ issue.due_date }}</td>
+                            <td>{{ issue.return_date|default:"-" }}</td>
+                            <td>Rs. {{ issue.fine_amount|default:"0" }}</td>
+                            <td>
+                                {% if issue.status == 'issued' %}
+                                <span class="badge bg-warning">Issued</span>
+                                {% elif issue.status == 'returned' %}
+                                <span class="badge bg-success">Returned</span>
+                                {% elif issue.status == 'overdue' %}
+                                <span class="badge bg-danger">Overdue</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ issue.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if issue.status == 'issued' %}
+                                <a href="{% url 'book_return' issue.id %}" class="btn btn-sm btn-primary"><i class="bi bi-arrow-down-circle"></i></a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" class="text-center text-muted py-4">No records found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                {% if issues.has_other_pages %}
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        {% if issues.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ issues.previous_page_number }}">Previous</a></li>
+                        {% endif %}
+                        <li class="page-item active"><span class="page-link">Page {{ issues.number }} of {{ issues.paginator.num_pages }}</span></li>
+                        {% if issues.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ issues.next_page_number }}">Next</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

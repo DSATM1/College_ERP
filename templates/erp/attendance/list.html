@@ -1,0 +1,97 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Attendance{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Attendance Records</h5>
+        <a href="{% url 'attendance_mark' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Mark Attendance</a>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-3">
+            <div class="col-md-3">
+                <label>Subject</label>
+                <select name="subject" class="form-select">
+                    <option value="">All Subjects</option>
+                    {% for subject in subjects %}
+                    <option value="{{ subject.id }}" {% if request.GET.subject == subject.id|stringformat:"s" %}selected{% endif %}>{{ subject.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Date From</label>
+                <input type="date" name="date_from" class="form-control" value="{{ request.GET.date_from }}">
+            </div>
+            <div class="col-md-2">
+                <label>Date To</label>
+                <input type="date" name="date_to" class="form-control" value="{{ request.GET.date_to }}">
+            </div>
+            <div class="col-md-3">
+                <label>Student</label>
+                <select name="student" class="form-select">
+                    <option value="">All Students</option>
+                    {% for s in students %}
+                    <option value="{{ s.id }}" {% if request.GET.student == s.id|stringformat:"s" %}selected{% endif %}>{{ s.roll_number }} - {{ s.user.get_full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Student</th>
+                        <th>Roll No</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attendance in attendances %}
+                    <tr>
+                        <td>{{ attendance.date }}</td>
+                        <td>{{ attendance.student.user.get_full_name }}</td>
+                        <td>{{ attendance.student.roll_number }}</td>
+                        <td>{{ attendance.subject.name }}</td>
+                        <td>
+                            {% if attendance.status == 'present' %}
+                            <span class="badge bg-success">Present</span>
+                            {% elif attendance.status == 'absent' %}
+                            <span class="badge bg-danger">Absent</span>
+                            {% elif attendance.status == 'late' %}
+                            <span class="badge bg-warning">Late</span>
+                            {% else %}
+                            <span class="badge bg-info">Excused</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No attendance records found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if attendances.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if attendances.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ attendances.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">Page {{ attendances.number }} of {{ attendances.paginator.num_pages }}</span></li>
+                {% if attendances.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ attendances.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

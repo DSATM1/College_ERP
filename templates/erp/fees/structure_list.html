@@ -1,0 +1,40 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Fee Structure{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between">
+        <h5 class="mb-0">Fee Structure</h5>
+        <a href="{% url 'fee_structure_create' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Structure</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Course</th>
+                        <th>Semester</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for structure in structures %}
+                    <tr>
+                        <td>{{ structure.department.name }}</td>
+                        <td>{{ structure.course.name }}</td>
+                        <td>Sem {{ structure.semester }}</td>
+                        <td>{{ structure.category.name }}</td>
+                        <td>Rs. {{ structure.amount }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No structures found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

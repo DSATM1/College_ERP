@@ -1,0 +1,76 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}{{ examination.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between">
+        <h5 class="mb-0">Examination Details</h5>
+        <div>
+            <a href="{% url 'result_bulk_entry' examination.id %}" class="btn btn-sm btn-success"><i class="bi bi-upload me-1"></i> Enter Results</a>
+            <a href="{% url 'examination_list' %}" class="btn btn-sm btn-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <strong>Name:</strong> {{ examination.name }}
+            </div>
+            <div class="col-md-3">
+                <strong>Subject:</strong> {{ examination.subject.name }}
+            </div>
+            <div class="col-md-3">
+                <strong>Type:</strong> {{ examination.get_exam_type_display }}
+            </div>
+            <div class="col-md-3">
+                <strong>Date:</strong> {{ examination.date }}
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <strong>Total Marks:</strong> {{ examination.total_marks }}
+            </div>
+            <div class="col-md-3">
+                <strong>Passing Marks:</strong> {{ examination.passing_marks }}
+            </div>
+            <div class="col-md-3">
+                <strong>Duration:</strong> {{ examination.duration_minutes }} min
+            </div>
+        </div>
+        
+        <h5>Results ({{ results.count }})</h5>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Student Name</th>
+                        <th>Marks Obtained</th>
+                        <th>Grade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>{{ result.student.roll_number }}</td>
+                        <td>{{ result.student.user.get_full_name }}</td>
+                        <td>{{ result.marks_obtained }}</td>
+                        <td><strong>{{ result.grade }}</strong></td>
+                        <td>
+                            {% if result.marks_obtained >= examination.passing_marks %}
+                            <span class="badge bg-success">Passed</span>
+                            {% else %}
+                            <span class="badge bg-danger">Failed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No results entered yet</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}{{ subject|default:'Add' }} Subject{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Subject Form</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Subject Code *</label>
+                            <input type="text" name="code" class="form-control" value="{{ subject.code|default:'' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Subject Name *</label>
+                            <input type="text" name="name" class="form-control" value="{{ subject.name|default:'' }}" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Department *</label>
+                            <select name="department" class="form-select" required>
+                                <option value="">Select Department</option>
+                                {% for dept in departments %}
+                                <option value="{{ dept.id }}" {% if subject.department_id == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Course *</label>
+                            <select name="course" class="form-select" required>
+                                <option value="">Select Course</option>
+                                {% for course in courses %}
+                                <option value="{{ course.id }}" {% if subject.course_id == course.id %}selected{% endif %}>{{ course.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Credits</label>
+                            <input type="number" name="credits" class="form-control" value="{{ subject.credits|default:'4' }}" min="1" max="10">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Faculty</label>
+                            <select name="faculty" class="form-select">
+                                <option value="">Select Faculty</option>
+                                {% for f in faculty %}
+                                <option value="{{ f.id }}" {% if subject.faculty_id == f.id %}selected{% endif %}>{{ f.user.get_full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <a href="{% url 'subject_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

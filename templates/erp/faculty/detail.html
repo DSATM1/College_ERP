@@ -1,0 +1,77 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Faculty Detail{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">{{ faculty.user.get_full_name }} - {{ faculty.employee_id }}</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Email:</strong> {{ faculty.user.email }}</p>
+                <p><strong>Phone:</strong> {{ faculty.phone }}</p>
+                <p><strong>Department:</strong> {{ faculty.department.name }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Designation:</strong> {{ faculty.designation }}</p>
+                <p><strong>Qualification:</strong> {{ faculty.qualification }}</p>
+                <p><strong>Join Date:</strong> {{ faculty.date_of_joining }}</p>
+            </div>
+        </div>
+        
+        <hr>
+        <h5>Assigned Subjects</h5>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Course</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subject in subjects %}
+                    <tr>
+                        <td>{{ subject.code }}</td>
+                        <td>{{ subject.name }}</td>
+                        <td>{{ subject.course.name }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-muted">No subjects assigned</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <hr>
+        <h5>Class Schedule</h5>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Time</th>
+                        <th>Subject</th>
+                        <th>Room</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                    <tr>
+                        <td>{{ schedule.get_day_display }}</td>
+                        <td>{{ schedule.start_time }} - {{ schedule.end_time }}</td>
+                        <td>{{ schedule.subject.name }}</td>
+                        <td>{{ schedule.room_number }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-muted">No schedules found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

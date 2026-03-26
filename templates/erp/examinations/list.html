@@ -1,0 +1,62 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Examinations{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between">
+        <h5 class="mb-0">All Examinations</h5>
+        <a href="{% url 'examination_create' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Examination</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Subject</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Total Marks</th>
+                        <th>Passing Marks</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in examinations %}
+                    <tr>
+                        <td><strong>{{ exam.name }}</strong></td>
+                        <td>{{ exam.subject.name }}</td>
+                        <td>{{ exam.get_exam_type_display }}</td>
+                        <td>{{ exam.date }}</td>
+                        <td>{{ exam.total_marks }}</td>
+                        <td>{{ exam.passing_marks }}</td>
+                        <td>
+                            <a href="{% url 'examination_detail' exam.id %}" class="btn btn-sm btn-info"><i class="bi bi-eye"></i></a>
+                            <a href="{% url 'examination_edit' exam.id %}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'result_bulk_entry' exam.id %}" class="btn btn-sm btn-success"><i class="bi bi-upload"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No examinations found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if examinations.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if examinations.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ examinations.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">Page {{ examinations.number }} of {{ examinations.paginator.num_pages }}</span></li>
+                {% if examinations.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ examinations.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

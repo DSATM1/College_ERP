@@ -1,0 +1,49 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Examination Report{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Examination Performance Summary</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Exam</th>
+                        <th>Subject</th>
+                        <th>Students</th>
+                        <th>Avg Marks</th>
+                        <th>Passed</th>
+                        <th>Pass %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in exam_data %}
+                    <tr>
+                        <td><strong>{{ data.exam.name }}</strong></td>
+                        <td>{{ data.exam.subject.name }}</td>
+                        <td>{{ data.total_students }}</td>
+                        <td>{{ data.avg_marks }}</td>
+                        <td>{{ data.passed }}</td>
+                        <td>
+                            {% if data.pass_percentage >= 75 %}
+                            <span class="badge bg-success">{{ data.pass_percentage }}%</span>
+                            {% elif data.pass_percentage >= 50 %}
+                            <span class="badge bg-warning">{{ data.pass_percentage }}%</span>
+                            {% else %}
+                            <span class="badge bg-danger">{{ data.pass_percentage }}%</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No exam data found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

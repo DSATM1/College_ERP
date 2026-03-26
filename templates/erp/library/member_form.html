@@ -1,0 +1,51 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Add Library Member{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Library Member Form</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Student *</label>
+                        <select name="student" class="form-select" required>
+                            <option value="">Select Student</option>
+                            {% for s in students %}
+                            <option value="{{ s.id }}">{{ s.roll_number }} - {{ s.user.get_full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Membership Number *</label>
+                        <input type="text" name="membership_number" class="form-control" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Join Date *</label>
+                            <input type="date" name="join_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Expiry Date *</label>
+                            <input type="date" name="expiry_date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Max Books</label>
+                        <input type="number" name="max_books" class="form-control" value="5" min="1" max="20">
+                    </div>
+                    <div class="text-end">
+                        <a href="{% url 'library_member_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

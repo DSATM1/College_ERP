@@ -1,0 +1,52 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Issue Book{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Issue Book</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Member *</label>
+                        <select name="member" class="form-select" required>
+                            <option value="">Select Member</option>
+                            {% for m in members %}
+                            <option value="{{ m.id }}">{{ m.membership_number }} - {{ m.student.user.get_full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Book *</label>
+                        <select name="book" class="form-select" required>
+                            <option value="">Select Book</option>
+                            {% for b in books %}
+                            <option value="{{ b.id }}">{{ b.isbn }} - {{ b.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Issue Date *</label>
+                            <input type="date" name="issue_date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Due Date *</label>
+                            <input type="date" name="due_date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <a href="{% url 'book_issue_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success">Issue Book</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Send Notification{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Send Notification</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Title *</label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message *</label>
+                        <textarea name="message" class="form-control" rows="4" required></textarea>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Type *</label>
+                            <select name="notification_type" class="form-select" required>
+                                <option value="general">General</option>
+                                <option value="attendance">Attendance</option>
+                                <option value="exam">Examination</option>
+                                <option value="fee">Fee</option>
+                                <option value="library">Library</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department</label>
+                            <select name="department" class="form-select">
+                                <option value="">All Departments</option>
+                                {% for dept in departments %}
+                                <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Target Users</label>
+                        <select name="target_users" class="form-select">
+                            <option value="all">All Users</option>
+                            <option value="students">Students Only</option>
+                            <option value="faculty">Faculty Only</option>
+                        </select>
+                    </div>
+                    <div class="text-end">
+                        <a href="{% url 'notification_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Send Notification</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

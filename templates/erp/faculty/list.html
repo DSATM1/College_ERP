@@ -1,0 +1,71 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Faculty{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between">
+        <h5 class="mb-0">All Faculty</h5>
+        <a href="{% url 'faculty_create' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Faculty</a>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search by name, ID, email..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </form>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in faculty %}
+                    <tr>
+                        <td><strong>{{ f.employee_id }}</strong></td>
+                        <td>{{ f.user.get_full_name }}</td>
+                        <td>{{ f.department.name }}</td>
+                        <td>{{ f.designation }}</td>
+                        <td>{{ f.user.email }}</td>
+                        <td>{{ f.phone }}</td>
+                        <td>
+                            <a href="{% url 'faculty_detail' f.id %}" class="btn btn-sm btn-info"><i class="bi bi-eye"></i></a>
+                            <a href="{% url 'faculty_edit' f.id %}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'faculty_delete' f.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No faculty found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if faculty.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if faculty.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ faculty.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">Page {{ faculty.number }} of {{ faculty.paginator.num_pages }}</span></li>
+                {% if faculty.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ faculty.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

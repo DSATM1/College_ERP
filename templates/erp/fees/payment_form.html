@@ -1,0 +1,59 @@
+{% extends 'erp/base.html' %}
+
+{% block page_title %}Record Payment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Record Fee Payment</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Student *</label>
+                        <select name="student" class="form-select" required>
+                            <option value="">Select Student</option>
+                            {% for s in students %}
+                            <option value="{{ s.id }}">{{ s.roll_number }} - {{ s.user.get_full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Fee Structure *</label>
+                        <select name="fee_structure" class="form-select" required>
+                            <option value="">Select Fee Structure</option>
+                            {% for fs in fee_structures %}
+                            <option value="{{ fs.id }}">{{ fs.category.name }} - Rs. {{ fs.amount }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount *</label>
+                        <input type="number" name="amount" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <select name="payment_method" class="form-select">
+                            <option value="cash">Cash</option>
+                            <option value="bank">Bank Transfer</option>
+                            <option value="card">Card</option>
+                            <option value="online">Online</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Transaction ID</label>
+                        <input type="text" name="transaction_id" class="form-control">
+                    </div>
+                    <div class="text-end">
+                        <a href="{% url 'fee_payment_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success">Record Payment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

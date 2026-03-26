@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College ERP{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #16a085;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .app-wrapper { display: flex; min-height: 100vh; margin: 0; padding: 0; }
+        .sidebar { background: var(--primary); width: 250px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; margin: 0; padding: 0; }
+        .sidebar ul { margin: 0; padding: 0; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 10px 20px; display: block; text-decoration: none; }
+        .sidebar .nav-link:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .sidebar .nav-link.active { background: var(--secondary); color: #fff; }
+        .sidebar .nav-header { color: rgba(255,255,255,0.5); padding: 15px 20px 5px 20px; font-size: 0.75rem; text-transform: uppercase; font-weight: bold; margin: 0; }
+        .main-content { flex: 1; padding: 20px; background: #f5f6fa; margin: 0; }
+        .topbar { background: #fff; padding: 15px 25px; margin: -20px -20px 20px; border-bottom: 1px solid #eee; }
+        .card { border: none; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .btn-primary { background: var(--secondary); border: none; }
+        .btn-success { background: var(--success); border: none; }
+        .btn-danger { background: var(--danger); border: none; }
+        .stat-card { padding: 20px; border-radius: 10px; color: #fff; }
+        .stat-card.students { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .stat-card.faculty { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-card.books { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .stat-card.revenue { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        table { background: #fff; border-radius: 10px; }
+        .table thead th { border: none; background: var(--primary); color: #fff; }
+        .badge-status { padding: 5px 10px; border-radius: 20px; }
+        .badge-active { background: var(--success); }
+        .badge-inactive { background: var(--danger); }
+        .badge-pending { background: var(--warning); }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-wrapper">
+        <nav class="sidebar">
+            <div class="p-3 text-center text-white border-bottom">
+                <h5><i class="bi bi-building"></i> College ERP</h5>
+            </div>
+            <ul class="nav flex-column mb-0">
+                <li class="nav-item"><a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+                
+                {% if user.is_superuser %}
+                <li class="nav-header">Academic</li>
+                <li class="nav-item"><a href="{% url 'department_list' %}" class="nav-link {% if 'department' in request.path %}active{% endif %}"><i class="bi bi-diagram-3 me-2"></i> Departments</a></li>
+                <li class="nav-item"><a href="{% url 'course_list' %}" class="nav-link {% if 'course' in request.path %}active{% endif %}"><i class="bi bi-journal-bookmark me-2"></i> Courses</a></li>
+                <li class="nav-item"><a href="{% url 'subject_list' %}" class="nav-link {% if 'subject' in request.path %}active{% endif %}"><i class="bi bi-book me-2"></i> Subjects</a></li>
+                <li class="nav-item"><a href="{% url 'schedule_list' %}" class="nav-link {% if 'schedule' in request.path %}active{% endif %}"><i class="bi bi-calendar-week me-2"></i> Schedules</a></li>
+                
+                <li class="nav-header">Users</li>
+                <li class="nav-item"><a href="{% url 'student_list' %}" class="nav-link {% if 'student' in request.path and 'result' not in request.path %}active{% endif %}"><i class="bi bi-people me-2"></i> Students</a></li>
+                <li class="nav-item"><a href="{% url 'faculty_list' %}" class="nav-link {% if 'faculty' in request.path %}active{% endif %}"><i class="bi bi-person-badge me-2"></i> Faculty</a></li>
+                
+                <li class="nav-header">Management</li>
+                <li class="nav-item"><a href="{% url 'attendance_list' %}" class="nav-link {% if 'attendance' in request.path and 'attendance/mark' not in request.path %}active{% endif %}"><i class="bi bi-clipboard-check me-2"></i> Attendance</a></li>
+                <li class="nav-item"><a href="{% url 'examination_list' %}" class="nav-link {% if 'examination' in request.path %}active{% endif %}"><i class="bi bi-file-earmark-text me-2"></i> Examinations</a></li>
+                <li class="nav-item"><a href="{% url 'result_list' %}" class="nav-link {% if 'result' in request.path %}active{% endif %}"><i class="bi bi-award me-2"></i> Results</a></li>
+                
+                <li class="nav-header">Finance</li>
+                <li class="nav-item"><a href="{% url 'fee_category_list' %}" class="nav-link {% if 'fee' in request.path %}active{% endif %}"><i class="bi bi-currency-dollar me-2"></i> Fees</a></li>
+                
+                <li class="nav-header">Library</li>
+                <li class="nav-item"><a href="{% url 'book_list' %}" class="nav-link {% if 'book' in request.path and 'issue' not in request.path %}active{% endif %}"><i class="bi bi-bookshelf me-2"></i> Books</a></li>
+                <li class="nav-item"><a href="{% url 'book_issue_list' %}" class="nav-link {% if 'issue' in request.path %}active{% endif %}"><i class="bi bi-arrow-left-right me-2"></i> Book Issue/Return</a></li>
+                <li class="nav-item"><a href="{% url 'library_member_list' %}" class="nav-link {% if 'member' in request.path %}active{% endif %}"><i class="bi bi-person-video3 me-2"></i> Members</a></li>
+                
+                <li class="nav-header">Communication</li>
+                <li class="nav-item"><a href="{% url 'notification_list' %}" class="nav-link {% if 'notification' in request.path %}active{% endif %}"><i class="bi bi-bell me-2"></i> Notifications</a></li>
+                
+                <li class="nav-header">Reports</li>
+                <li class="nav-item"><a href="{% url 'reports_dashboard' %}" class="nav-link {% if 'report' in request.path %}active{% endif %}"><i class="bi bi-graph-up me-2"></i> Reports</a></li>
+                {% endif %}
+                
+                {% if user.is_superuser or user.is_staff %}
+                <li class="nav-header">Faculty Portal</li>
+                <li class="nav-item"><a href="{% url 'attendance_mark' %}" class="nav-link {% if 'attendance/mark' in request.path %}active{% endif %}"><i class="bi bi-clipboard-plus me-2"></i> Mark Attendance</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        
+        <div class="main-content">
+            <div class="topbar d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">{% block page_title %}Dashboard{% endblock %}</h4>
+                    <small class="text-muted">{% now "l, F j, Y" %}</small>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="dropdown">
+                        <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i> {{ user.get_full_name|default:user.username }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i> Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                var scrollPos = sessionStorage.getItem('sidebarScroll');
+                if (scrollPos) {
+                    sidebar.scrollTop = parseInt(scrollPos);
+                }
+                sidebar.addEventListener('scroll', function() {
+                    sessionStorage.setItem('sidebarScroll', sidebar.scrollTop);
+                });
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
